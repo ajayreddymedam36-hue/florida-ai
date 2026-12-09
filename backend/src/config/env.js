@@ -15,10 +15,20 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins: Array.from(
+    new Set(
+      [
+        ...(process.env.CORS_ORIGIN || 'http://localhost:5173')
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+        process.env.VERCEL_PROJECT_PRODUCTION_URL
+          ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+          : '',
+      ].filter(Boolean)
+    )
+  ),
   supabase: {
     url: process.env.SUPABASE_URL || '',
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
